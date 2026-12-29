@@ -92,15 +92,10 @@ export const unpluginCssVarExtractFactory: UnpluginFactory<
 
             // webpack watcher doesn't register newly created files
             if (compiler.options.mode === "production") {
-                await generate();
-                compiler.hooks.done.tap("unplugin:css-var-extract", () => {
-                    console.info(
-                        "✅ unplugin:css-var-extract: generation done",
-                    );
-                    setTimeout(() => {
-                        process.exit(0);
-                    });
-                });
+                compiler.hooks.beforeRun.tapPromise(
+                    "unplugin:css-var-extract",
+                    () => generator(userConfig),
+                );
             } else {
                 const filePaths = getFilePaths();
                 const chokidar = await import("chokidar");

@@ -1,245 +1,98 @@
-# CSS Var Extract
+# css-var-extract
 
-[![npm version](https://badge.fury.io/js/css-var-extract.svg)](https://badge.fury.io/js/css-var-extract)
+Use this Node.js library to generate TypeScript references to CSS custom properties from a build script. For a ready-made build step, use the [CLI](https://github.com/sya-ri/css-var-extract/blob/master/packages/css-var-extract-cli/README.md) or [bundler plugin](https://github.com/sya-ri/css-var-extract/blob/master/packages/css-var-extract-plugin/README.md).
 
-Use CSS variables type-safely for CSS-in-JS.
+```sh
+npm install --save-dev css-var-extract
+```
 
-Generate at build time, has **no runtime dependencies**, and can be **optimized**.
+## Write a TypeScript module
 
-## 🤔 Why?
-
-Type-safely access CSS variables created by yourself or by external component libraries from TypeScript.
+Suppose `src/theme.css` contains a spacing variable.
 
 ```css
 :root {
-    --primary: #d3a3a3;
-    --secondary: #5aa68a;
-    --white: #fff;
+    --space-sm: 0.5rem;
 }
 ```
 
-Automatically generate `.ts` files based on `.css`.
+Save this script as `generate.mjs` in your project root.
 
-```ts
-// :root: #d3a3a3
-export const primary = "var(--primary)"
+```js
+import { configSchema, generator } from "css-var-extract";
 
-// :root: #5aa68a
-export const secondary = "var(--secondary)"
-
-// :root: #fff
-export const white = "var(--white)"
-```
-
-It can be used in `styles` and also in CSS-in-JS such as [vanilla-extract](https://vanilla-extract.style).
-
-```tsx
-import "./theme.css";
-import * as vars from "./cssVar.gen";
-
-const App = () => {
-    return (
-        <div style={{ backgroundColor: vars.primary }}>
-            <h1 style={{ color: vars.primary }}>
-                Primary color
-            </h1>
-            <p style={{ color: vars.secondary }}>
-                Secondary color
-            </p>
-        </div>
-    );
-};
-
-export default App;
-```
-
-```ts
-import { style } from "@vanilla-extract/css";
-import * as vars from "./cssVar.gen.ts";
-
-export const buttonStyle = style({
-    backgroundColor: vars.primary,
+const config = configSchema.parse({
+    files: ["src/theme.css"],
+    output: "src/spacing.ts",
 });
 
-export const messageStyle = style({
-    color: vars.secondary,
-});
+await generator(config);
 ```
 
-## 📦 Installation
-
-You need to configure your project's bundler to use the CssVarExtract Plugin or the CssVarExtract CLI.
-
-The plugin will automatically generate .ts through your bundler's dev and build processes.
-
-### Configuration with Vite
-
-- [examples/basic-vite-react](examples/basic-vite-react)
-- [examples/with-vanilla-extract](examples/with-vanilla-extract)
-
-You need to install the `css-var-extract-plugin` package.
-
-```shell
-npm i -D css-var-extract-plugin
-```
-
-Once installed, you'll need to add the plugin to your Vite configuration.
+Run `node generate.mjs`. The generated `src/spacing.ts` includes these lines.
 
 ```ts
-// vite.config.ts
-import react from "@vitejs/plugin-react";
-import CssVarExtractVite from "css-var-extract-plugin/vite";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [
-        CssVarExtractVite({
-            files: ["src/theme.css"],
-        }),
-        react(),
-    ],
-});
+// :root: 0.5rem
+export const space_sm = "var(--space-sm)"
 ```
 
-### Configuration with Rspack/Rsbuild
+Use `space_sm` wherever a CSS value is accepted. Your app still needs to load `theme.css`.
 
-- [examples/basic-rsbuild-react](examples/basic-rsbuild-react)
+## Generate code in memory
 
-You need to install the `css-var-extract-plugin` package.
+If your build already has the CSS as a string, pass it to `extractCssVars`. The result groups declarations by property name and then by selector. `generateCode` returns the exports and comments as a string, without the file header or footer.
 
-```shell
-npm i -D css-var-extract-plugin
+```js
+import { extractCssVars, generateCode } from "css-var-extract";
+
+const vars = extractCssVars(":root { --space-sm: 0.5rem; }");
+console.log(vars["--space-sm"][":root"]); // 0.5rem
+console.log(generateCode(vars));
 ```
 
-Once installed, you'll need to add the plugin to your configuration.
+## Configuration
 
-```ts
-// rsbuild.config.ts
-import { defineConfig } from "@rsbuild/core";
-import { pluginReact } from "@rsbuild/plugin-react";
-import CssVarExtractRspack from "css-var-extract-plugin/rspack";
+`configSchema.parse(options)` validates the options and fills in defaults. TypeScript callers can import the `Config` type for the resolved settings.
 
-export default defineConfig({
-    plugins: [pluginReact()],
-    tools: {
-        rspack: {
-            plugins: [
-                CssVarExtractRspack({
-                    files: ["src/theme.css"],
-                }),
-            ],
-        },
-    },
-});
-```
-
-### Configuration with Webpack
-
-- [examples/basic-webpack-react](examples/basic-webpack-react)
-
-You need to install the `css-var-extract-plugin` package.
-
-```shell
-npm i -D css-var-extract-plugin
-```
-
-Once installed, you'll need to add the plugin to your configuration.
-
-```ts
-// webpack.config.ts
-import CssVarExtractWebpack from "css-var-extract-plugin/webpack"
-
-export default {
-    plugins: [CssVarExtractWebpack({
-        files: ["src/theme.css"],
-    })],
-}
-```
-
-### Configuration with the CSS Var Extract CLI
-
-You need to install the `css-var-extract-cli` package.
-
-```shell
-npm i -D css-var-extract-cli
-```
-
-Once installed, you'll need to amend your scripts in your package.json for the CLI to watch and generate files.
+To share settings with the CLI or plugin, create `cve.config.json` in the project root.
 
 ```json
 {
-  "scripts": {
-    "generate-css-var": "cve generate",
-    "watch-css-var": "cve watch",
-    "build": "npm run generate-css-var && ...",
-    "dev": "npm run watch-css-var && ..."
-  }
+    "files": ["src/theme.css"]
 }
 ```
 
-With the CLI installed, the following commands are made available via the `cve` command
+Use `getConfig` to read that file and override the output path in your script.
 
-#### Using the `generate` command
+```js
+import { generator, getConfig } from "css-var-extract";
 
-Generates the `.ts` file based on the provided configuration.
-
-```shell
-cve generate
+const config = getConfig(true, { output: "src/spacing.ts" });
+await generator(config);
 ```
 
-#### Using the `watch` command
+`getConfig(noCreate, inlineConfig, configDirectory)` looks for `cve.config.json` in the working directory by default. Pass a directory as the third argument to resolve both the config file and relative input and output paths from there. Pass `true` as the first argument to skip creating a missing config file.
 
-Continuously watches the specified files and regenerates the `.ts` file as needed.
+Each option comes from the first source that sets it, in this order.
 
-```shell
-cve watch
-```
+1. `CVE_CONFIG`, a JSON object in the environment
+2. Inline options passed to `getConfig` or the plugin
+3. `cve.config.json`
+4. The defaults below
 
-## 🔧 Configuration
+An inline `files` array replaces the entire list from `cve.config.json`.
 
-You can create `cve.config.json` and change settings.
-If you are using a plugin, it also supports inline configuration.
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `files` | `[]` | List paths to individual CSS files. Globs and directories aren't expanded. |
+| `output` | `"./src/cssVar.gen.ts"` | File to overwrite on each run. Its parent directory must exist. |
+| `fileHeader` | Prettier, ESLint, TypeScript and IDE directives | Strings to insert before the generated file notice. |
+| `fileFooter` | `["/* prettier-ignore-end */"]` | Strings to append after the exports. |
+| `disableLogging` | `false` | Suppress generation logs when set to `true`. |
+| `emoji` | `true` | Include emoji in generation logs. |
 
-You can also override the settings by the `CVE_CONFIG` environment variable.
+If the file list is empty or no declarations match, `generator` writes a warning to the output file. When a property appears in several files, the last file that defines it supplies the comments. The browser decides which value applies at runtime.
 
-### Priority
+## Export names
 
-The lower the number, the higher the priority.
-
-1. Environment variable: `CVE_CONFIG`
-2. Inline config
-3. File config `cve.config.json`
-
-### JSON
-
-```json
-{
-  "files": [],
-  "output": "./src/cssVar.gen.ts",
-  "fileHeader": [
-    "/* prettier-ignore-start */",
-    "/* eslint-disable */",
-    "// @ts-nocheck",
-    "// noinspection JSUnusedGlobalSymbols"
-  ],
-  "fileFooter": [
-    "/* prettier-ignore-end */"
-  ],
-  "disableLogging": false,
-  "emoji": true
-}
-```
-
-| Option         | Description                                                           |
-|----------------|-----------------------------------------------------------------------|
-| files          | CSS files that collects css variables. Set relative or absolute path. |
-| output         | Path to generate the Typescript file. Set relative or absolute path.  |
-| fileHeader     | Header of the generated file.                                         |
-| fileFooter     | Footer of the generated file.                                         |
-| disableLogging | Disable logging on generation.                                        |
-| emoji          | Use emojis in logs.                                                   |
-
-## 👏 Acknowledgments
-
-This project was inspired by and references implementation patterns from the [TanStack Router](https://tanstack.com/router) package.
-We extend our gratitude to the developers and maintainers of [TanStack Router](https://tanstack.com/router) for their excellent work.
+The generator removes the leading `--` and replaces each hyphen with an underscore. Choose names that produce valid, distinct TypeScript identifiers. For example, `--space-sm` and `--space_sm` would both export `space_sm`, and `--2xl` would produce an invalid identifier.

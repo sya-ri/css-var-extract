@@ -1,245 +1,75 @@
-# CSS Var Extract
+# css-var-extract-cli
 
-[![npm version](https://badge.fury.io/js/css-var-extract-cli.svg)](https://badge.fury.io/js/css-var-extract-cli)
+Run `cve` to generate TypeScript exports from the CSS custom properties in your stylesheets. You can run it once in a build or keep it watching while you edit CSS.
 
-Use CSS variables type-safely for CSS-in-JS.
+## Generate a module
 
-Generate at build time, has **no runtime dependencies**, and can be **optimized**.
+Install the CLI in your project.
 
-## 🤔 Why?
+```sh
+npm install --save-dev css-var-extract-cli
+```
 
-Type-safely access CSS variables created by yourself or by external component libraries from TypeScript.
+For example, start with `src/theme.css`.
 
 ```css
 :root {
-    --primary: #d3a3a3;
-    --secondary: #5aa68a;
-    --white: #fff;
+    --link-color: #3656b2;
 }
 ```
 
-Automatically generate `.ts` files based on `.css`.
-
-```ts
-// :root: #d3a3a3
-export const primary = "var(--primary)"
-
-// :root: #5aa68a
-export const secondary = "var(--secondary)"
-
-// :root: #fff
-export const white = "var(--white)"
-```
-
-It can be used in `styles` and also in CSS-in-JS such as [vanilla-extract](https://vanilla-extract.style).
-
-```tsx
-import "./theme.css";
-import * as vars from "./cssVar.gen";
-
-const App = () => {
-    return (
-        <div style={{ backgroundColor: vars.primary }}>
-            <h1 style={{ color: vars.primary }}>
-                Primary color
-            </h1>
-            <p style={{ color: vars.secondary }}>
-                Secondary color
-            </p>
-        </div>
-    );
-};
-
-export default App;
-```
-
-```ts
-import { style } from "@vanilla-extract/css";
-import * as vars from "./cssVar.gen.ts";
-
-export const buttonStyle = style({
-    backgroundColor: vars.primary,
-});
-
-export const messageStyle = style({
-    color: vars.secondary,
-});
-```
-
-## 📦 Installation
-
-You need to configure your project's bundler to use the CssVarExtract Plugin or the CssVarExtract CLI.
-
-The plugin will automatically generate .ts through your bundler's dev and build processes.
-
-### Configuration with Vite
-
-- [examples/basic-vite-react](examples/basic-vite-react)
-- [examples/with-vanilla-extract](examples/with-vanilla-extract)
-
-You need to install the `css-var-extract-plugin` package.
-
-```shell
-npm i -D css-var-extract-plugin
-```
-
-Once installed, you'll need to add the plugin to your Vite configuration.
-
-```ts
-// vite.config.ts
-import react from "@vitejs/plugin-react";
-import CssVarExtractVite from "css-var-extract-plugin/vite";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [
-        CssVarExtractVite({
-            files: ["src/theme.css"],
-        }),
-        react(),
-    ],
-});
-```
-
-### Configuration with Rspack/Rsbuild
-
-- [examples/basic-rsbuild-react](examples/basic-rsbuild-react)
-
-You need to install the `css-var-extract-plugin` package.
-
-```shell
-npm i -D css-var-extract-plugin
-```
-
-Once installed, you'll need to add the plugin to your configuration.
-
-```ts
-// rsbuild.config.ts
-import { defineConfig } from "@rsbuild/core";
-import { pluginReact } from "@rsbuild/plugin-react";
-import CssVarExtractRspack from "css-var-extract-plugin/rspack";
-
-export default defineConfig({
-    plugins: [pluginReact()],
-    tools: {
-        rspack: {
-            plugins: [
-                CssVarExtractRspack({
-                    files: ["src/theme.css"],
-                }),
-            ],
-        },
-    },
-});
-```
-
-### Configuration with Webpack
-
-- [examples/basic-webpack-react](examples/basic-webpack-react)
-
-You need to install the `css-var-extract-plugin` package.
-
-```shell
-npm i -D css-var-extract-plugin
-```
-
-Once installed, you'll need to add the plugin to your configuration.
-
-```ts
-// webpack.config.ts
-import CssVarExtractWebpack from "css-var-extract-plugin/webpack"
-
-export default {
-    plugins: [CssVarExtractWebpack({
-        files: ["src/theme.css"],
-    })],
-}
-```
-
-### Configuration with the CSS Var Extract CLI
-
-You need to install the `css-var-extract-cli` package.
-
-```shell
-npm i -D css-var-extract-cli
-```
-
-Once installed, you'll need to amend your scripts in your package.json for the CLI to watch and generate files.
+Create `cve.config.json` in the directory where you run `cve`. List the individual CSS files you want to read.
 
 ```json
 {
-  "scripts": {
-    "generate-css-var": "cve generate",
-    "watch-css-var": "cve watch",
-    "build": "npm run generate-css-var && ...",
-    "dev": "npm run watch-css-var && ..."
-  }
+    "files": ["src/theme.css"]
 }
 ```
 
-With the CLI installed, the following commands are made available via the `cve` command
-
-#### Using the `generate` command
-
-Generates the `.ts` file based on the provided configuration.
-
-```shell
-cve generate
+```sh
+npx cve generate
 ```
 
-#### Using the `watch` command
+The command writes `src/cssVar.gen.ts`. It includes the following lines.
 
-Continuously watches the specified files and regenerates the `.ts` file as needed.
-
-```shell
-cve watch
+```ts
+// :root: #3656b2
+export const link_color = "var(--link-color)"
 ```
 
-## 🔧 Configuration
+Import `link_color` from `./cssVar.gen` in a module under `src`. Load `theme.css` in the app too, so the browser can resolve `var(--link-color)`.
 
-You can create `cve.config.json` and change settings.
-If you are using a plugin, it also supports inline configuration.
+## Watch while developing
 
-You can also override the settings by the `CVE_CONFIG` environment variable.
+```sh
+npx cve watch
+```
 
-### Priority
+The watcher generates the module on startup and updates it when you save a listed stylesheet or edit `cve.config.json`. Leave it running and start your dev server in a second terminal. Stop the watcher with Ctrl+C.
 
-The lower the number, the higher the priority.
+## Generate before a build
 
-1. Environment variable: `CVE_CONFIG`
-2. Inline config
-3. File config `cve.config.json`
-
-### JSON
+Add `prebuild` to the `scripts` in `package.json`. Keep your existing `build` command. For example, a Vite app can use these scripts.
 
 ```json
 {
-  "files": [],
-  "output": "./src/cssVar.gen.ts",
-  "fileHeader": [
-    "/* prettier-ignore-start */",
-    "/* eslint-disable */",
-    "// @ts-nocheck",
-    "// noinspection JSUnusedGlobalSymbols"
-  ],
-  "fileFooter": [
-    "/* prettier-ignore-end */"
-  ],
-  "disableLogging": false,
-  "emoji": true
+    "scripts": {
+        "prebuild": "cve generate",
+        "build": "vite build"
+    }
 }
 ```
 
-| Option         | Description                                                           |
-|----------------|-----------------------------------------------------------------------|
-| files          | CSS files that collects css variables. Set relative or absolute path. |
-| output         | Path to generate the Typescript file. Set relative or absolute path.  |
-| fileHeader     | Header of the generated file.                                         |
-| fileFooter     | Footer of the generated file.                                         |
-| disableLogging | Disable logging on generation.                                        |
-| emoji          | Use emojis in logs.                                                   |
+Now `npm run build` regenerates the module before Vite runs.
 
-## 👏 Acknowledgments
+## Run without a config file
 
-This project was inspired by and references implementation patterns from the [TanStack Router](https://tanstack.com/router) package.
-We extend our gratitude to the developers and maintainers of [TanStack Router](https://tanstack.com/router) for their excellent work.
+Both commands create `cve.config.json` if it's missing. The default file list is empty, so a first run without any settings writes a warning in the generated module.
+
+Use `--nocreate` to skip creating the config file. This POSIX shell example passes settings as JSON through `CVE_CONFIG`, which overrides settings in an existing file.
+
+```sh
+CVE_CONFIG='{"files":["src/theme.css"],"output":"src/colors.ts"}' npx cve generate --nocreate
+```
+
+This writes `src/colors.ts`. The output directory must already exist. See the [configuration reference](https://github.com/sya-ri/css-var-extract/blob/master/packages/css-var-extract/README.md#configuration) for all options.

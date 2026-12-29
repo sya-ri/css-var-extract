@@ -1,11 +1,14 @@
 {
-    "$schema": "https://unpkg.com/knip@5/schema.json",
+    "$schema": "https://unpkg.com/knip@6/schema.json",
     "workspaces": {
         ".": {
             "ignore": ["**/cssVar.gen.ts"]
         },
         "packages/css-var-extract-plugin": {
-            "ignoreDependencies": ["vite", "webpack"]
+            "ignoreDependencies": ["webpack"]
+        },
+        "packages/css-var-extract-vite-config": {
+            "ignoreDependencies": ["@typescript/typescript6"]
         }
     }
 }

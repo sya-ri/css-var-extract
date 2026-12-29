@@ -17,35 +17,29 @@
     "examples/*"
   ],
   "scripts": {
-    "test": "turbo test",
-    "check": "run-p check:*",
-    "check:package-json": "sort-package-json 'package.json' 'packages/*/package.json' 'examples/*/package.json' --check",
-    "check:biome": "biome check .",
-    "check:knip": "knip",
-    "fix": "run-p fix:*",
-    "fix:package-json": "sort-package-json 'package.json' 'packages/*/package.json' 'examples/*/package.json'",
-    "fix:biome": "biome check --write .",
     "build": "turbo build",
     "build:clean": "rimraf **[!node_modules]/dist",
-    "publish-packages": "turbo run build && npm run check && changeset publish"
+    "check": "run-p check:*",
+    "check:biome": "biome check .",
+    "check:knip": "knip",
+    "check:package-json": "sort-package-json 'package.json' 'packages/*/package.json' 'examples/*/package.json' --check",
+    "fix": "run-p fix:*",
+    "fix:biome": "biome check --write .",
+    "fix:package-json": "sort-package-json 'package.json' 'packages/*/package.json' 'examples/*/package.json'",
+    "publish-packages": "turbo run build && npm run check && changeset publish",
+    "test": "turbo test"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.8.3",
+    "@biomejs/biome": "2.6.12",
     "@changesets/cli": "3.2.0",
-    "@types/node": "22.5.1",
-    "knip": "5.27.5",
-    "lefthook": "1.7.14",
-    "npm-run-all2": "6.2.2",
-    "rimraf": "6.0.1",
-    "sort-package-json": "2.10.1",
-    "turbo": "2.1.0",
-    "typescript": "5.5.4"
+    "@types/node": "26.6.12",
+    "knip": "6.59.0",
+    "lefthook": "2.3.3",
+    "npm-run-all2": "9.1.0",
+    "rimraf": "6.1.7",
+    "sort-package-json": "4.2.1",
+    "turbo": "2.11.18",
+    "typescript": "6.0.3"
   },
-  "optionalDependencies": {
-    "@biomejs/cli-linux-x64": "1.8.3",
-    "@rollup/rollup-linux-x64-gnu": "4.21.2",
-    "@rspack/binding-linux-x64-gnu": "0.4.0",
-    "lefthook-linux-x64": "1.7.14"
-  },
-  "packageManager": "npm@11.19.1"
+  "packageManager": "npm@12.2.3"
 }

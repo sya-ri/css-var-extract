@@ -8,20 +8,20 @@
     "dev": "webpack serve"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^18.3.4",
-    "@types/react-dom": "^18.3.0",
-    "css-loader": "7.1.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "css-loader": "7.1.5",
     "css-var-extract-plugin": "1.1.2",
-    "html-webpack-plugin": "5.6.0",
+    "html-webpack-plugin": "5.6.8",
     "style-loader": "4.0.0",
-    "swc-loader": "0.2.6",
-    "typescript": "^5.5.2",
-    "webpack": "5.94.0",
-    "webpack-cli": "5.1.4",
-    "webpack-dev-server": "5.0.4"
+    "swc-loader": "0.2.7",
+    "typescript": "^7.1.2",
+    "webpack": "5.114.5",
+    "webpack-cli": "8.0.0",
+    "webpack-dev-server": "6.4.1"
   }
 }

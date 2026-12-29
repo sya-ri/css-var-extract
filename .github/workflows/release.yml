@@ -21,11 +21,11 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: npm install
-      - name: Create Release Pull Request
-        uses: changesets/action@v2
+      - name: Create release PR or publish packages
+        # Keep v1 while this workspace uses @changesets/cli 2.x.
+        uses: changesets/action@v1
         with:
-          publish-script: npm run publish-packages
-          push-with-git-cli: true
+          publish: npm run publish-packages
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

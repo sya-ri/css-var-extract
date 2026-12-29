@@ -27,11 +27,11 @@
     "fix:biome": "biome check --write .",
     "build": "turbo build",
     "build:clean": "rimraf **[!node_modules]/dist",
-    "publish-packages": "turbo run build && npm run check && changeset version && changeset publish"
+    "publish-packages": "turbo run build && npm run check && changeset publish"
   },
   "devDependencies": {
     "@biomejs/biome": "1.8.3",
-    "@changesets/cli": "2.27.7",
+    "@changesets/cli": "3.2.0",
     "@types/node": "22.5.1",
     "knip": "5.27.5",
     "lefthook": "1.7.14",
@@ -47,5 +47,5 @@
     "@rspack/binding-linux-x64-gnu": "0.4.0",
     "lefthook-linux-x64": "1.7.14"
   },
-  "packageManager": "npm@10.8.2"
+  "packageManager": "npm@11.19.1"
 }

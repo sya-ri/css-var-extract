@@ -17,15 +17,15 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20.x"
+          node-version: "24.x"
           registry-url: https://registry.npmjs.org
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Create release PR or publish packages
-        # Keep v1 while this workspace uses @changesets/cli 2.x.
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          publish: npm run publish-packages
+          publish-script: npm run publish-packages
+          push-with-git-cli: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

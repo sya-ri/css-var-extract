@@ -1,5 +1,11 @@
 # css-var-extract
 
+## 2.0.0
+
+### Major Changes
+
+- f95c515: The exported `configSchema` now uses Zod 4. If you extend the schema or handle its errors, update those calls for Zod 4. Existing `cve.config.json` files and the generated TypeScript exports keep the same format.
+
 ## 1.2.0
 
 ### Minor Changes

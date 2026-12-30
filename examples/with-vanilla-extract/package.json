@@ -20,7 +20,7 @@
     "@types/react-dom": "^19.3.0",
     "@vanilla-extract/vite-plugin": "5.2.6",
     "@vitejs/plugin-react": "^6.4.0",
-    "css-var-extract-plugin": "1.1.2",
+    "css-var-extract-plugin": "2.0.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

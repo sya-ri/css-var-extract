@@ -82,16 +82,21 @@
     "unplugin": "3.8.0"
   },
   "devDependencies": {
+    "@rspack/core": "2.3.7",
     "css-var-extract-vite-config": "1.0.0",
     "vite": "8.4.6"
   },
   "peerDependencies": {
     "@rsbuild/core": ">=1.0.0",
+    "@rspack/core": ">=1.0.0",
     "vite": ">=5.0.0",
     "webpack": ">=5.92.0"
   },
   "peerDependenciesMeta": {
     "@rsbuild/core": {
+      "optional": true
+    },
+    "@rspack/core": {
       "optional": true
     },
     "vite": {

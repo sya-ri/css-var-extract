@@ -27,7 +27,8 @@
     "fix:biome": "biome check --write .",
     "fix:package-json": "sort-package-json 'package.json' 'packages/*/package.json' 'examples/*/package.json'",
     "publish-packages": "turbo run build && npm run check && changeset publish",
-    "test": "turbo test"
+    "test": "turbo test",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

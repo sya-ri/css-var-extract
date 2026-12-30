@@ -24,6 +24,7 @@ jobs:
       - name: Create release PR or publish packages
         uses: changesets/action@v2
         with:
+          version-script: npm run version-packages
           publish-script: npm run publish-packages
           push-with-git-cli: true
           github-token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,5 +1,16 @@
 # css-var-extract-cli
 
+## 2.0.0
+
+### Major Changes
+
+- f95c515: Use Node.js 20.19 or later in the 20.x line, or Node.js 22.12 or later. The `cve generate` and `cve watch` commands still accept `--nocreate`.
+
+### Patch Changes
+
+- Updated dependencies [f95c515]
+  - css-var-extract@2.0.0
+
 ## 1.1.2
 
 ### Patch Changes

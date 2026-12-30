@@ -17,7 +17,7 @@
     "@rsbuild/plugin-react": "2.1.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "css-var-extract-plugin": "1.1.2",
+    "css-var-extract-plugin": "2.0.0",
     "typescript": "^7.1.2"
   }
 }

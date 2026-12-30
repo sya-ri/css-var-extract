@@ -11,7 +11,7 @@ export const extractCssVars = (css: string): CssVars => {
         const cssVarRegex = /\s*(--[^;]*):([^;]*);?\n*/g;
         while (true) {
             const cssVar = cssVarRegex.exec(root[2]);
-            if (!cssVar || !cssVar[1] || !cssVar[2]) break;
+            if (!cssVar?.[1] || !cssVar[2]) break;
             const name = cssVar[1].trim();
             cssVars[name] = {
                 [condition]: cssVar[2].trim(),

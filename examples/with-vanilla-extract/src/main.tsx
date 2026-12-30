@@ -4,8 +4,9 @@ import App from "./App.tsx";
 import "./index.css";
 import "./theme.css";
 
-// biome-ignore lint/style/noNonNullAssertion: <explanation>
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root");
+if (!root) throw new Error("Missing #root element");
+createRoot(root).render(
     <StrictMode>
         <App />
     </StrictMode>,

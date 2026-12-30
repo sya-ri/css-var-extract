@@ -39,10 +39,17 @@
     "build": "tsc"
   },
   "dependencies": {
-    "vite-plugin-externalize-deps": "0.8.0"
+    "@typescript/typescript6": "6.0.2",
+    "vite-plugin-dts": "5.1.2"
   },
   "devDependencies": {
-    "vite": "5.4.2",
-    "vite-plugin-dts": "4.0.3"
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

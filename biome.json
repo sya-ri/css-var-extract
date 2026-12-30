@@ -1,21 +1,38 @@
 {
-    "$schema": "https://biomejs.dev/schemas/1.8.3/schema.json",
-    "organizeImports": {
-        "enabled": true
+    "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+    "assist": {
+        "actions": {
+            "source": {
+                "organizeImports": "on"
+            }
+        }
     },
     "linter": {
         "enabled": true,
         "rules": {
-            "recommended": true
+            "preset": "recommended"
         }
     },
     "formatter": {
         "enabled": true,
         "indentStyle": "space",
         "indentWidth": 4,
-        "ignore": ["**/package.json"]
+        "includes": [
+            "**",
+            "!**/package.json",
+            "!**/*.md",
+            "!**/*.yml",
+            "!**/*.yaml",
+            "!**/*.css"
+        ]
     },
     "files": {
-        "ignore": [".idea/**", "dist/**", ".turbo/**", "cssVar.gen.ts"]
+        "includes": [
+            "**",
+            "!**/.idea",
+            "!**/dist",
+            "!**/.turbo",
+            "!**/cssVar.gen.ts"
+        ]
     }
 }

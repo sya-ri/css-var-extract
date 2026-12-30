@@ -1,35 +1,34 @@
-import * as yargs from "yargs";
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
 import { generate } from "./generate";
 import { watch } from "./watch";
 
-main();
+const options = {
+    nocreate: {
+        describe: "Disable the creation of a config file",
+        type: "boolean",
+    },
+} as const;
 
 export function main() {
-    yargs
-        // @ts-expect-error
+    yargs(hideBin(process.argv))
         .scriptName("cve")
         .usage("$0 <cmd> [args]")
         .command(
             "generate",
             "Generate the .ts file from CSS files",
-            (yargs: yargs.Argv) =>
-                yargs.option("nocreate", {
-                    describe: "Disable the creation of a config file",
-                    type: "boolean",
-                }),
-            async ({ nocreate }: { nocreate?: boolean }) => generate(nocreate),
+            options,
+            async ({ nocreate }) => generate(nocreate),
         )
         .command(
             "watch",
             "Continuously watch and generate the .ts file from CSS files",
-            (yargs: yargs.Argv) =>
-                yargs.option("nocreate", {
-                    describe: "Disable the creation of a config file",
-                    type: "boolean",
-                }),
-            async ({ nocreate }: { nocreate?: boolean }) => watch(nocreate),
+            options,
+            async ({ nocreate }) => watch(nocreate),
         )
         .strict()
         .demandCommand(1)
         .parse();
 }
+
+main();

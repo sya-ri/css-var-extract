@@ -4,29 +4,76 @@ on:
     branches:
       - master
 concurrency: ${{ github.workflow }}-${{ github.ref }}
+permissions:
+  contents: read
 jobs:
-  release:
-    name: Release
+  prepare:
+    name: Plan and pack
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      artifact: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          package-manager-cache: false
+      - run: npm ci
+      - id: plan
+        uses: changesets/action/select-mode@v2
+      - name: Verify packages before packing
+        if: steps.plan.outputs.mode == 'publish'
+        run: |
+          npm run build
+          npm run check
+          npm test
+      - id: pack
+        if: steps.plan.outputs.mode == 'publish'
+        uses: changesets/action/pack@v2
+        with:
+          publish-plan-artifact-id: ${{ steps.plan.outputs.publish-plan-artifact-id }}
+
+  version:
+    name: Create version PR
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'version'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: changesets/action/version@v2
+        with:
+          script: npm run version-packages
+          push-with-git-cli: true
+
+  publish:
+    name: Publish to npm
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'publish' && needs.prepare.outputs.artifact != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: "26.x"
           registry-url: https://registry.npmjs.org
-      - name: Install dependencies
-        run: npm ci
-      - name: Create release PR or publish packages
-        uses: changesets/action@v2
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: changesets/action/publish@v2
         with:
-          version-script: npm run version-packages
-          publish-script: npm run publish-packages
-          push-with-git-cli: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          pack-dir-artifact-id: ${{ needs.prepare.outputs.artifact }}
